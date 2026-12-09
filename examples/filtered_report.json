@@ -1,0 +1,47 @@
+{
+  "input": "data/logs_events_sample.log",
+  "filters": {
+    "from": "2026-09-01T00:00:00Z",
+    "to": "2026-09-02T00:00:00Z",
+    "level": "ERROR",
+    "source": "payment-worker"
+  },
+  "totals": {
+    "valid_lines": 1200,
+    "invalid_lines": 9,
+    "total_lines": 1209,
+    "matched_events": 5
+  },
+  "by_level": {
+    "TRACE": 0,
+    "DEBUG": 0,
+    "INFO": 0,
+    "WARN": 0,
+    "ERROR": 5
+  },
+  "by_source": {
+    "payment-worker": 5
+  },
+  "top_error_codes": [
+    {
+      "event_code": "PAYMENT_TIMEOUT",
+      "count": 4
+    },
+    {
+      "event_code": "PAYMENT_DECLINED",
+      "count": 1
+    }
+  ],
+  "invalid_line_numbers": [
+    36,
+    161,
+    281,
+    411,
+    551,
+    691,
+    831,
+    971,
+    1111
+  ],
+  "top": 3
+}

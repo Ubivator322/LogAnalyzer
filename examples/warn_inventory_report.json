@@ -1,0 +1,38 @@
+{
+  "input": "data/logs_events_sample.log",
+  "filters": {
+    "from": null,
+    "to": null,
+    "level": "WARN",
+    "source": "inventory-api"
+  },
+  "totals": {
+    "valid_lines": 1200,
+    "invalid_lines": 9,
+    "total_lines": 1209,
+    "matched_events": 54
+  },
+  "by_level": {
+    "TRACE": 0,
+    "DEBUG": 0,
+    "INFO": 0,
+    "WARN": 54,
+    "ERROR": 0
+  },
+  "by_source": {
+    "inventory-api": 54
+  },
+  "top_error_codes": [],
+  "invalid_line_numbers": [
+    36,
+    161,
+    281,
+    411,
+    551,
+    691,
+    831,
+    971,
+    1111
+  ],
+  "top": 3
+}
