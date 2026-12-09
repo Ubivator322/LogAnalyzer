@@ -1,17 +1,14 @@
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
+# Maven
+target/
 
-# Pytest / coverage
-.pytest_cache/
-.coverage
-htmlcov/
-report.html
-
-# IDE / OS
+# IntelliJ IDEA
 .idea/
+*.iml
+
+# VS Code / OS
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Java
+*.class

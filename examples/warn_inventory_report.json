@@ -1,5 +1,5 @@
 {
-  "input": "data/logs_events_sample.log",
+  "input": "data\\logs_events_sample.log",
   "filters": {
     "from": null,
     "to": null,
@@ -23,16 +23,6 @@
     "inventory-api": 54
   },
   "top_error_codes": [],
-  "invalid_line_numbers": [
-    36,
-    161,
-    281,
-    411,
-    551,
-    691,
-    831,
-    971,
-    1111
-  ],
+  "invalid_line_numbers": [36, 161, 281, 411, 551, 691, 831, 971, 1111],
   "top": 3
 }

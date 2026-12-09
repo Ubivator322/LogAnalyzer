@@ -1,5 +1,5 @@
 {
-  "input": "data/logs_events_sample.log",
+  "input": "data\\logs_events_sample.log",
   "filters": {
     "from": null,
     "to": null,
@@ -68,16 +68,6 @@
       "count": 17
     }
   ],
-  "invalid_line_numbers": [
-    36,
-    161,
-    281,
-    411,
-    551,
-    691,
-    831,
-    971,
-    1111
-  ],
+  "invalid_line_numbers": [36, 161, 281, 411, 551, 691, 831, 971, 1111],
   "top": 10
 }

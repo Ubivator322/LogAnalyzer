@@ -1,6 +1,6 @@
 # Анализатор журналов событий
 
-CLI-приложение для анализа больших журналов без загрузки всего файла в память.
+CLI-приложение на Java 17 для анализа больших журналов без загрузки всего файла в память.
 
 ## Бизнес-задача
 
@@ -17,11 +17,9 @@ CLI-приложение для анализа больших журналов �
 - вывод сводки в терминал;
 - сохранение JSON и CSV;
 - обработка пустого и отсутствующего файла;
-- автоматические тесты и HTML-отчёты.
+- автоматические тесты и HTML-отчёты по тестам и покрытию.
 
 ## Формат входа
-
-Строка журнала:
 
 ```
 timestamp | level | source | eventCode | message
@@ -36,36 +34,42 @@ timestamp | level | source | eventCode | message
 - все поля непустые;
 - пустые строки и строки с лишними `|` считаются ошибочными.
 
-Пример корректной строки:
+Пример:
 
 ```
 2026-09-01T00:08:59Z | WARN | auth-api | AUTH_LOGIN_OK | User session created
 ```
 
-## Установка и запуск
+## Сборка и запуск
+
+Требуется JDK 17+.
 
 ### WSL / Linux
 
 ```bash
-python3 -m pip install -r requirements-dev.txt
-python3 -m log_analyzer -i data/logs_events_sample.log
+./mvnw verify
+java -jar target/log-analyzer-1.0.jar -i data/logs_events_sample.log -n 5
 ```
+
+Если Maven уже установлен, вместо `./mvnw` можно использовать `mvn`.
 
 ### Windows
 
 ```bat
-python -m pip install -r requirements-dev.txt
-python -m log_analyzer -i data/logs_events_sample.log
+mvnw.cmd verify
+java -jar target\log-analyzer-1.0.jar -i data\logs_events_sample.log -n 5
 ```
 
-Запуск не требует установки самого приложения: используется модуль `python -m log_analyzer`.
+В IntelliJ IDEA проект открывается как Maven-проект. Демо запускается через `loganalyzer.Main`.
+
+`mvnw` — Maven Wrapper: при первом запуске он сам скачает нужную версию Maven.
 
 ## CLI
 
 ```
-python -m log_analyzer -i INPUT [--from FROM] [--to TO]
-                       [-l LEVEL] [-s SOURCE] [-n TOP]
-                       [-f {json,csv}] [-o OUTPUT]
+java -jar target/log-analyzer-1.0.jar -i INPUT [--from FROM] [--to TO]
+                                      [-l LEVEL] [-s SOURCE] [-n TOP]
+                                      [-f {json,csv}] [-o OUTPUT]
 ```
 
 | Параметр | Значение |
@@ -79,7 +83,7 @@ python -m log_analyzer -i INPUT [--from FROM] [--to TO]
 | `-f`, `--format` | `json` или `csv`, по умолчанию `json` |
 | `-o`, `--output` | путь для сохранения отчёта |
 
-Фильтры объединяются через **И**. `from` включается в интервал, `to` — нет.
+Фильтры объединяются через **И**. `--from` включается в интервал, `--to` — нет.
 
 Терминальная сводка выводится всегда. Если указан `--output`, дополнительно сохраняется отчёт в выбранном формате. Родительские папки создаются автоматически.
 
@@ -88,21 +92,21 @@ python -m log_analyzer -i INPUT [--from FROM] [--to TO]
 ### 1. Полная сводка по приложенному журналу
 
 ```bash
-python -m log_analyzer -i data/logs_events_sample.log -n 5
+java -jar target/log-analyzer-1.0.jar -i data/logs_events_sample.log -n 5
 ```
 
-Ожидаемые цифры:
+Ожидаемо:
 
 - всего строк: 1209;
 - корректных: 1200;
 - ошибочных: 9;
-- события после фильтрации: 1200;
+- событий после фильтрации: 1200;
 - `PAYMENT_TIMEOUT` — 97, `ORDER_REJECTED` — 88, `HTTP_502` — 86.
 
 ### 2. ERROR от payment-worker за 1 сентября, JSON
 
 ```bash
-python -m log_analyzer \
+java -jar target/log-analyzer-1.0.jar \
   -i data/logs_events_sample.log \
   --from 2026-09-01T00:00:00Z \
   --to 2026-09-02T00:00:00Z \
@@ -118,7 +122,7 @@ python -m log_analyzer \
 ### 3. WARN от inventory-api, CSV
 
 ```bash
-python -m log_analyzer \
+java -jar target/log-analyzer-1.0.jar \
   -i data/logs_events_sample.log \
   -l WARN \
   -s inventory-api \
@@ -132,11 +136,11 @@ python -m log_analyzer \
 ### 4. Пустой и отсутствующий файл
 
 ```bash
-python -m log_analyzer -i empty.log
+java -jar target/log-analyzer-1.0.jar -i empty.log
 # Файл пуст: empty.log
 # сводка с нулями, код возврата 0
 
-python -m log_analyzer -i missing.log
+java -jar target/log-analyzer-1.0.jar -i missing.log
 # Ошибка: файл не найден: missing.log
 # код возврата 1
 ```
@@ -144,37 +148,53 @@ python -m log_analyzer -i missing.log
 ## Что содержит сводка
 
 - `valid_lines` — количество корректных строк;
-- `invalid_line_numbers` — номера ошибочных строк (обрабатываются все строки до конца файла);
+- `invalid_line_numbers` — номера всех ошибочных строк;
 - `matched_events` — события после фильтров;
 - `by_level` — количество по каждому из пяти уровней, включая нули;
-- `by_source` — количество по источникам, которые встретились после фильтра;
+- `by_source` — количество по источникам после фильтра;
 - `top_error_codes` — коды только уровня `ERROR`, по убыванию количества.
 
 Сортировка детерминирована:
 
-- уровни идут в порядке `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`;
+- уровни — `TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`;
 - источники — по алфавиту;
 - коды ошибок — по убыванию количества, при равенстве по алфавиту.
 
 ## Архитектура
 
 ```
-log_analyzer/
-├── models.py      — LogRecord, FilterSpec, Summary
-├── parser.py      — разбор строки и timestamp
-├── filters.py     — фильтрация по времени, уровню, источнику
-├── aggregator.py  — счётчики уровней, источников, кодов ошибок
-├── service.py     — построчное чтение файла и сборка Summary
-├── output.py      — терминал, JSON, CSV
-├── cli.py         — argparse и оркестрация
-└── __main__.py    — запуск через python -m log_analyzer
+src/main/java/loganalyzer/
+├── Main.java              — точка входа
+├── cli/
+│   ├── Cli.java           — оркестрация CLI
+│   ├── CliOptions.java    — разбор аргументов
+│   └── CliException.java  — ошибка аргументов
+├── model/
+│   ├── Level.java
+│   ├── LogRecord.java
+│   ├── FilterSpec.java
+│   ├── Summary.java
+│   └── ErrorCodeCount.java
+├── parser/
+│   ├── LogParser.java     — разбор строки и timestamp
+│   └── LogParseException.java
+├── filter/
+│   └── LogFilter.java     — фильтрация
+├── aggregate/
+│   └── LogAggregator.java — счётчики и top-N
+├── service/
+│   └── LogAnalyzer.java   — построчное чтение и сборка Summary
+└── output/
+    ├── TerminalFormatter.java — вывод в терминал
+    ├── ReportWriter.java      — JSON и CSV
+    └── ReportFormat.java
 ```
 
-`service.py` не хранит строки: он читает файл через `for line in file`, обновляет счётчики и запоминает только номера ошибочных строк. Поэтому память не растёт пропорционально размеру журнала.
+`LogAnalyzer` читает файл через `BufferedReader` построчно. В памяти хранятся только счётчики и номера ошибочных строк. Сам файл целиком не загружается.
 
 ## Тесты и покрытие
 
-Запуск одной командой:
+Одна команда:
 
 ### WSL / Linux
 
@@ -188,23 +208,23 @@ bash run_tests.sh
 run_tests.bat
 ```
 
-Или вручную:
+Или:
 
 ```bash
-python -m pytest --cov=log_analyzer --cov-report=term-missing \
-  --cov-report=html --html=report.html --self-contained-html
+./mvnw verify
 ```
 
 Результат:
 
-- **44 теста**, все проходят;
-- **покрытие 94%** по пакету `log_analyzer`;
-- исключений из подсчёта нет; `__main__.py` — тонкая точка входа, но также входит в отчёт.
+- **56 тестов**, все проходят;
+- **покрытие 94%** по строкам;
+- проверка JaCoCo не даёт упасть сборке при покрытии ниже 80%;
+- исключений из подсчёта нет; `Main` — точка входа, но также входит в отчёт.
 
 HTML-отчёты:
 
-- покрытие: `htmlcov/index.html`;
-- тесты: `report.html`.
+- покрытие: `target/site/jacoco/index.html`;
+- тесты: `target/reports/surefire.html`.
 
 Покрыты: корректные и повреждённые строки, неверные timestamp и level, пустые поля, пустой и отсутствующий файл, границы дат, сочетание фильтров, top-N, JSON/CSV, только повреждённые данные, большой файл.
 

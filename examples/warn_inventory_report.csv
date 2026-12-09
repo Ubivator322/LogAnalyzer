@@ -1,5 +1,5 @@
 section,key,value
-input,path,data/logs_events_sample.log
+input,path,data\logs_events_sample.log
 filters,from,
 filters,to,
 filters,level,WARN

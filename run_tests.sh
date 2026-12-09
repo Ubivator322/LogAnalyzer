@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")"
 
-python3 -m pytest \
-  --cov=log_analyzer \
-  --cov-report=term-missing \
-  --cov-report=html \
-  --html=report.html \
-  --self-contained-html
+if [ -f ./mvnw ]; then
+  bash ./mvnw verify
+else
+  mvn verify
+fi
 
-echo "Coverage report: htmlcov/index.html"
-echo "Test report:      report.html"
+echo "Coverage report: target/site/jacoco/index.html"
+echo "Test report:     target/reports/surefire.html"
